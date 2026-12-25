@@ -1,0 +1,25 @@
+---
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Icon from "../../components/Icon.astro";
+import NextSteps from "../../components/NextSteps.astro";
+import Newsletter from "../../components/Newsletter.astro";
+import { answers, fmtDate } from "../../lib/data";
+export async function getStaticPaths() { return (await answers()).map((a) => ({ params: { slug: a.id }, props: { entry: a } })); }
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+<Base title={entry.data.question} current="ask" description={entry.data.summary}>
+<section><div class="wrap" style="padding-top:36px;padding-bottom:48px">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="/ask/">Ask</a><span aria-hidden="true">/</span><span>{entry.data.topic}</span></nav>
+  <div class="stack g20" style="margin-top:48px;max-width:900px"><p class="kicker">{entry.data.topic}</p><h1 class="t-l">{entry.data.question}</h1><p class="meta">Answered by Pastor Theresa · {fmtDate(entry.data.date)}</p></div>
+</div></section>
+<section class="sec" style="padding-top:0"><div class="wrap"><div class="read article"><Content /></div>
+  <div class="read" style="margin-top:32px"><a class="tlink" href="/ask/"><Icon name="arrow" />Ask your own question</a></div></div></section>
+<NextSteps items={[
+  { kicker: "Begin", title: "Start Here", text: "50 lessons for new believers", href: "/start-here/" },
+  { kicker: "Search", title: "Teachings", text: "Browse by topic and Bible book", href: "/teachings/" },
+  { kicker: "More", title: "Answered questions", text: "See what others have asked", href: "/ask/" },
+]} />
+<Newsletter />
+</Base>

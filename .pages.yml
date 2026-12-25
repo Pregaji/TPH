@@ -1,0 +1,124 @@
+# Optional: a free visual editor for this site (Pages CMS, app.pagescms.org).
+# Sign in there with GitHub, pick this repository, and these forms appear.
+media:
+  input: public/uploads
+  output: /uploads
+content:
+  - name: teachings
+    label: Teachings
+    type: collection
+    path: src/content/teachings
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [title, series, date]
+      sort: [date]
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: series, label: Series, type: string }
+      - { name: series_es, label: Series in Spanish, type: string }
+      - { name: episode, label: "Episode code (e.g. CTS 02)", type: string }
+      - { name: date, label: Date, type: date, required: true }
+      - { name: scripture, label: "Scripture (e.g. Luke 19:1–10)", type: string }
+      - { name: summary, label: One-line summary, type: text }
+      - { name: youtube, label: YouTube link, type: string }
+      - { name: notes_pdf, label: Notes PDF, type: file }
+      - { name: spanish_link, label: Link to the Spanish version, type: string }
+      - { name: topics, label: Topics, type: string, list: true }
+      - { name: book, label: Bible book, type: string }
+      - { name: draft, label: "Draft (hide from the site)", type: boolean, default: false }
+      - { name: body, label: Teaching, type: rich-text }
+  - name: lessons
+    label: Start Here lessons
+    type: collection
+    path: src/content/lessons
+    view:
+      fields: [number, title, published]
+      sort: [number]
+    fields:
+      - { name: number, label: Lesson number, type: number, required: true }
+      - { name: title, label: Title, type: string, required: true }
+      - { name: published, label: "Ready (show the full lesson)", type: boolean, default: false }
+      - { name: passage, label: "Key passage (e.g. John 3:1–8)", type: string }
+      - { name: passage_version, label: "Bible version (e.g. KJV)", type: string }
+      - { name: passage_text, label: "Passage text (put verse numbers in brackets: [1] … [2] …)", type: text }
+      - { name: spanish_link, label: Link to the passage in Spanish, type: string }
+      - { name: minutes, label: Minutes to complete, type: number }
+      - { name: youtube, label: YouTube link, type: string }
+      - { name: study_guide, label: Study guide PDF, type: file }
+      - { name: memory_verse, label: Memory verse, type: text }
+      - { name: memory_ref, label: "Memory verse reference (e.g. John 3:3 · KJV)", type: string }
+      - { name: memory_tip, label: Memory tip, type: string }
+      - { name: questions, label: Questions, type: text, list: true }
+      - { name: practice, label: Practise this week, type: text }
+      - { name: prayer, label: Prayer, type: text }
+      - { name: body, label: Teaching, type: rich-text }
+  - name: readings
+    label: Bible reading (one per week)
+    type: collection
+    path: src/content/readings
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [passage, week_start]
+      sort: [week_start]
+    fields:
+      - { name: week_start, label: "Week starts (Monday)", type: date, required: true }
+      - { name: passage, label: "Passage (e.g. John 5–6)", type: string, required: true }
+      - { name: book, label: Book, type: string }
+      - { name: book_chapters, label: Chapters in the book, type: number }
+      - { name: chapters_done, label: Chapters read so far, type: number }
+      - { name: short_note, label: "Short note (shown on the home page)", type: text }
+      - name: days
+        label: Daily readings
+        type: object
+        list: true
+        fields:
+          - { name: day, label: "Day (Mon, Tue…)", type: string }
+          - { name: passage, label: Passage, type: string }
+      - { name: body, label: Pastor's note for the week, type: rich-text }
+  - name: answers
+    label: Answered questions
+    type: collection
+    path: src/content/answers
+    view:
+      fields: [question, date]
+    fields:
+      - { name: question, label: Question, type: string, required: true }
+      - { name: topic, label: Topic, type: string }
+      - { name: summary, label: Short answer (card), type: text }
+      - { name: date, label: Date, type: date, required: true }
+      - { name: body, label: Full answer, type: rich-text }
+  - name: settings
+    label: Site settings
+    type: file
+    path: src/data/site.json
+    fields:
+      - { name: site_url, label: Website address, type: string }
+      - { name: saturday_time, label: "Saturday start (24h, e.g. 10:00)", type: string }
+      - { name: saturday_end, label: Saturday end, type: string }
+      - { name: saturday_text, label: Saturday description, type: string }
+      - { name: sunday_time, label: Sunday start, type: string }
+      - { name: sunday_end, label: Sunday end, type: string }
+      - { name: sunday_text, label: Sunday description, type: string }
+      - { name: sunday_series, label: Current Sunday series, type: string }
+      - { name: sunday_series_note, label: Series note, type: string }
+      - { name: youtube_channel, label: YouTube channel link, type: string }
+      - { name: youtube_live_id, label: "YouTube channel ID (starts UC…), for the live player", type: string }
+      - { name: whatsapp_link, label: WhatsApp community link, type: string }
+      - { name: contact_email, label: Contact email, type: string }
+      - { name: prayer_when, label: Prayer meeting frequency, type: string }
+      - { name: prayer_next_date, label: "Next prayer meeting date (as words)", type: string }
+      - { name: prayer_time, label: Prayer meeting time, type: string }
+      - { name: prayer_platform, label: "Prayer meeting platform (e.g. Google Meet)", type: string }
+      - { name: prayer_join_link, label: Prayer meeting link, type: string }
+      - { name: form_endpoint, label: "Form address (Formspree) for prayer requests and questions", type: string }
+      - { name: newsletter_action, label: Newsletter sign-up address, type: string }
+      - { name: pastor_photo, label: Pastor photo, type: image }
+      - { name: pastor_bio_1, label: Biography paragraph 1, type: text }
+      - { name: pastor_bio_2, label: Biography paragraph 2, type: text }
+      - name: beliefs
+        label: Beliefs in brief
+        type: object
+        list: true
+        fields:
+          - { name: title, type: string }
+          - { name: text, type: text }

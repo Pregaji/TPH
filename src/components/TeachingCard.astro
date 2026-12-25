@@ -1,0 +1,15 @@
+---
+import Icon from "./Icon.astro";
+import Video from "./Video.astro";
+interface Props { href: string; title: string; series: string; cap: string; scripture?: string; meta?: string; youtube?: string; text?: string; filter?: Record<string, string>; heading?: "t-s" | "t-m" }
+const { href, title, series, cap, scripture = "", meta = "", youtube = "", text = "", filter = {}, heading = "t-s" } = Astro.props;
+const data = Object.fromEntries(Object.entries(filter).map(([k, v]) => [`data-${k}`, v]));
+---
+<article class="tcard" {...data}>
+  <Video href={href} youtube={youtube} small label={`Watch ${title}`} capLeft={cap} />
+  <p class="meta">{series}</p>
+  <h3 class={heading}><a href={href}>{title}</a></h3>
+  {scripture && <p class="ref">{scripture}</p>}
+  {text && <p class="p">{text}</p>}
+  <div class="row g20"><p class="meta">{meta}</p><a class="tlink" href={href}><Icon name="book" />Read</a><a class="tlink" href={href}><Icon name="play" />Watch</a></div>
+</article>

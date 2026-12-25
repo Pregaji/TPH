@@ -1,0 +1,126 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import NextSteps from "../components/NextSteps.astro";
+import Newsletter from "../components/Newsletter.astro";
+import { STAGES } from "../data/stages";
+import site from "../data/site.json";
+import { lessons, lessonUrl } from "../lib/data";
+const all = await lessons();
+const byNum = new Map(all.map((l) => [l.data.number, l.data]));
+const parts = ["Key passage", "Teaching, on video and in writing", "Memory verse", "Questions", "Practise this week", "Prayer", "Next lesson"];
+const l1 = byNum.get(1);
+---
+<Base title="Start Here" current="start-here" description="Commit Thou to Faithful Men: 50 lessons in 6 stages for new believers.">
+<section class="hero"><div class="wrap" style="padding-top:72px;padding-bottom:88px"><div class="split" style="align-items:end">
+  <div class="stack g20">
+    <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Start Here</span></nav>
+    <p class="kicker" style="margin-top:24px">Start here · 50 lessons for new believers</p>
+    <h1 class="t-xl">Commit thou to faithful men</h1>
+    <p class="ref">2 Timothy 2:2 · KJV</p>
+    <p class="verse" style="max-width:620px">“And the things that thou hast heard of me among many witnesses, the same commit thou to faithful men, who shall be able to teach others also.”</p>
+  </div>
+  <div class="panel stack g16" data-progress-panel>
+    <p class="kicker">Your progress</p>
+    <p class="t-l" data-progress-count>0 of 50</p>
+    <div class="track" aria-label="Lessons done by stage" data-progress-track>
+      {STAGES.map(() => <span><b style="width:0%"></b></span>)}
+    </div>
+    <p class="p" data-progress-text>Stage 1 · New Life. Lesson 1 is next.</p>
+    <div class="row g20"><a class="btn btn-p" href="/lessons/1/" data-progress-next><Icon name="arrow" /><span>Begin lesson 1</span></a><a class="tlink" href="/lessons/1/">New here? Begin lesson 1</a></div>
+    <p class="meta">Progress is saved on this device.</p>
+  </div>
+</div></div></section>
+
+<section class="sec"><div class="wrap"><div class="side2">
+  <div class="stack g20">
+    <p class="kicker">How it works</p>
+    <h2 class="t-m">Six stages, one step at a time</h2>
+    <p class="p">Fifty lessons for anyone who has just believed, or who wants to start again at the beginning. Go at your own pace; most people take one lesson a week.</p>
+    <p class="p" style="font-weight:600">Every lesson has seven parts:</p>
+    <ol class="list stack g8 p">{parts.map((p, i) => <li class="row g12"><span class="ref" style="width:20px">{i + 1}</span>{p}</li>)}</ol>
+  </div>
+  <div class="path stack g16">
+    {STAGES.map((s) => {
+      const nums = Array.from({ length: s.to - s.from + 1 }, (_, k) => s.from + k);
+      return (
+        <div class:list={["stage", s.n === 1 && "open cur"]} data-stage={s.n}>
+          <button class="stage-btn" type="button" aria-expanded={s.n === 1 ? "true" : "false"} aria-controls={`stage-${s.n}`}>
+            <span class="num">{s.n}</span>
+            <span class="stack g4"><span class="sk">Stage {s.n} · Lessons {s.from}–{s.to}</span><span class="sn">{s.name}</span>
+              <span class="segs">{nums.map((n) => <span class="seg" data-seg={n}></span>)}</span></span>
+            <span class="row g12"><span class="meta hide-m" data-stage-status>{nums.length} lessons</span><Icon name="chev" class={s.n === 1 ? "chev up" : "chev"} /></span>
+          </button>
+          <ol class="list lessons" id={`stage-${s.n}`} hidden={s.n !== 1}>
+            {nums.map((n) => {
+              const l = byNum.get(n);
+              return (
+                <li><a class="lesson" href={lessonUrl(n)} data-lesson={n}>
+                  <span class="ln">{String(n).padStart(2, "0")}</span>
+                  <span class="lt">{l?.title ?? "Lesson title to come"}</span>
+                  <span class="row g8"><span class="pill" hidden data-next-pill>Next</span><span class="mk"><Icon name="arrow" /></span></span>
+                </a></li>
+              );
+            })}
+          </ol>
+        </div>
+      );
+    })}
+  </div>
+</div></div></section>
+
+<section class="sec-tight"><div class="wrap"><div class="card card-lg"><div class="split" style="align-items:start">
+  <div class="stack g16"><p class="script">Weekly</p><h2 class="t-m">Receive one lesson a week by email</h2><p class="p">One lesson every week, sent with the newsletter, until all fifty are done. Stop any time.</p></div>
+  <form class="stack g20" aria-label="Weekly lessons by email" data-form="newsletter" data-endpoint={site.newsletter_action} action={site.newsletter_action || "#"} method="post" target="_blank">
+    <div class="field"><label class="flabel" for="wk-email">Email</label><input class="input" id="wk-email" name="email" type="email" required placeholder="you@example.com" autocomplete="email"></div>
+    <input type="hidden" name="tag" value="lessons">
+    <fieldset><legend class="flabel">Language</legend><div class="row g12" style="margin-top:8px"><label class="choice"><input type="radio" name="tag" value="english" checked>English</label><label class="choice"><input type="radio" name="tag" value="espanol">Español</label></div></fieldset>
+    <div><button class="btn btn-p full-m" type="submit"><Icon name="mail" />Send me the lessons</button></div>
+    <p class="fstatus" role="status" aria-live="polite"></p>
+  </form>
+</div></div></div></section>
+
+<NextSteps items={[
+  { kicker: "Begin", title: "Lesson 1", text: `${l1?.title ?? ""}${l1?.passage ? " · " + l1.passage : ""}`, href: "/lessons/1/" },
+  { kicker: "Join us", title: "Watch live", text: "Saturday and Sunday on YouTube", href: "/live/" },
+  { kicker: "Questions?", title: "Ask the pastor", text: "Send a question about faith or the Bible", href: "/ask/" },
+]} />
+<Newsletter />
+</Base>
+
+<script>
+  import { getDone } from "../scripts/progress";
+  import { STAGES } from "../data/stages";
+  // open / close stages
+  document.querySelectorAll<HTMLElement>("[data-stage]").forEach((st) => {
+    const btn = st.querySelector("button")!, list = st.querySelector("ol")!, chev = st.querySelector(".chev")!;
+    btn.addEventListener("click", () => {
+      const open = list.hidden;
+      list.hidden = !open; st.classList.toggle("open", open);
+      btn.setAttribute("aria-expanded", String(open)); chev.classList.toggle("up", open);
+    });
+  });
+  // progress from this device
+  const done = getDone();
+  const next = Array.from({ length: 50 }, (_, i) => i + 1).find((n) => !done.has(n)) ?? 50;
+  document.querySelectorAll<HTMLElement>("[data-lesson]").forEach((a) => {
+    const n = Number(a.dataset.lesson);
+    if (done.has(n)) { a.classList.add("done"); a.querySelector(".mk")!.innerHTML = '<svg class="ic" viewBox="0 0 24 24" role="img" aria-label="Done"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; }
+    if (n === next && done.size) { a.classList.add("next"); (a.querySelector("[data-next-pill]") as HTMLElement).hidden = false; }
+  });
+  document.querySelectorAll<HTMLElement>("[data-seg]").forEach((s) => s.classList.toggle("done", done.has(Number(s.dataset.seg))));
+  const bars = document.querySelectorAll<HTMLElement>("[data-progress-track] b");
+  STAGES.forEach((s, i) => {
+    let c = 0; for (let n = s.from; n <= s.to; n++) if (done.has(n)) c++;
+    bars[i].style.width = (100 * c) / (s.to - s.from + 1) + "%";
+    const status = document.querySelector<HTMLElement>(`[data-stage="${s.n}"] [data-stage-status]`);
+    if (status && c) status.textContent = `${c} of ${s.to - s.from + 1} done`;
+  });
+  if (done.size) {
+    const st = STAGES.find((s) => next >= s.from && next <= s.to)!;
+    document.querySelector("[data-progress-count]")!.textContent = `${done.size} of 50`;
+    document.querySelector("[data-progress-text]")!.textContent = `Stage ${st.n} · ${st.name}. Lesson ${next} is next.`;
+    const a = document.querySelector<HTMLAnchorElement>("[data-progress-next]")!;
+    a.href = `/lessons/${next}/`; a.querySelector("span")!.textContent = `Continue: lesson ${next}`;
+  }
+</script>

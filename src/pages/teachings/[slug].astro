@@ -1,0 +1,61 @@
+---
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Icon from "../../components/Icon.astro";
+import Video from "../../components/Video.astro";
+import TeachingCard from "../../components/TeachingCard.astro";
+import NextSteps from "../../components/NextSteps.astro";
+import Newsletter from "../../components/Newsletter.astro";
+import { teachings, fmtDate, teachingUrl, teachingTitle } from "../../lib/data";
+export async function getStaticPaths() {
+  const all = await teachings();
+  return all.map((t) => ({ params: { slug: teachingUrl(t.id).split("/")[2] }, props: { entry: t, all } }));
+}
+const { entry, all } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const others = all.filter((t) => t.id !== entry.id);
+const sameSeries = others.filter((t) => t.data.series && t.data.series === d.series);
+const related = [...others.filter((t) => t.data.topics.some((x) => d.topics.includes(x))), ...sameSeries, ...others].filter((v, i, a) => a.indexOf(v) === i).slice(0, 3);
+const nextInSeries = sameSeries.filter((t) => +t.data.date > +d.date).sort((a, b) => +a.data.date - +b.data.date)[0];
+---
+<Base title={teachingTitle(d)} current="teachings" description={d.summary}>
+<section><div class="wrap" style="padding-top:36px;padding-bottom:48px">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="/teachings/">Teachings</a>{d.series && <><span aria-hidden="true">/</span><a href={`/teachings/?series=${encodeURIComponent(d.series)}#latest`}>{d.series}</a></>}<span aria-hidden="true">/</span><span>{d.episode || d.title}</span></nav>
+  <div class="stack g20" style="margin-top:48px;max-width:900px">
+    <p class="kicker">{[d.series, d.series_es, d.episode && `Episode ${d.episode.replace(/\D+/g, "")}`].filter(Boolean).join(" · ")}</p>
+    <h1 class="t-xl">{d.title}</h1>
+    {d.summary && <p class="lede">{d.summary}</p>}
+    <div class="row g24">{d.scripture && <p class="ref">{d.scripture}</p>}<p class="meta">Pastor Theresa · {fmtDate(d.date)}</p></div>
+  </div>
+</div></section>
+<section><div class="wrap">
+  <Video youtube={d.youtube} big label={`Play ${teachingTitle(d)}`} capLeft="Watch the teaching" capRight={d.episode} />
+  <div class="row g20" style="justify-content:space-between;margin-top:16px">
+    <p class="meta">{d.spanish_link ? <>Also in Español · <a href={d.spanish_link}>Ver en español</a></> : ""}</p>
+    <div class="row g20">{d.notes_pdf && <a class="tlink" href={d.notes_pdf}><Icon name="download" />Notes (PDF)</a>}<button class="tlink" type="button" data-share style="background:none;border:0;padding:0;color:var(--link);cursor:pointer;font-family:inherit"><Icon name="share" />Share</button></div>
+  </div>
+</div></section>
+<section class="sec"><div class="wrap"><div class="read article">
+  <Content />
+  <hr class="rule" style="margin:56px 0 32px">
+  <div class="stack g16">
+    {d.topics.length > 0 && <div class="row g12"><span class="flabel" style="margin:0;width:110px">Topics</span>{d.topics.map((t) => <a class="tag" href={`/teachings/?topic=${encodeURIComponent(t)}#latest`}>{t}</a>)}</div>}
+    {d.book && <div class="row g12"><span class="flabel" style="margin:0;width:110px">Bible book</span><a class="tag" href={`/teachings/?book=${encodeURIComponent(d.book)}#latest`}>{d.book}</a></div>}
+    <div class="row g12"><span class="flabel" style="margin:0;width:110px">Type</span><span class="tag">{d.youtube ? "Teaching · Video" : "Teaching"}</span></div>
+  </div>
+</div></div></section>
+{related.length > 0 && (
+<section class="sec-tight" style="padding-top:0"><div class="wrap stack g32">
+  <div class="row" style="justify-content:space-between;gap:12px"><h2 class="t-m">Related teachings</h2><a class="tlink" href="/teachings/">Browse the library <Icon name="arrow" /></a></div>
+  <div class="grid3">{related.map((t) => <TeachingCard href={teachingUrl(t.id)} title={teachingTitle(t.data)} series={t.data.series} cap={t.data.episode} scripture={t.data.scripture} meta={fmtDate(t.data.date, { day: "numeric", month: "short", year: "numeric" })} youtube={t.data.youtube} />)}</div>
+</div></section>
+)}
+<NextSteps items={[
+  nextInSeries ? { kicker: "Next in series", title: nextInSeries.data.episode || nextInSeries.data.title, text: `${d.series} continues`, href: teachingUrl(nextInSeries.id) }
+               : { kicker: "More teaching", title: "The library", text: "Browse by series, topic and Bible book", href: "/teachings/" },
+  { kicker: "New to faith?", title: "Start Here", text: "50 lessons in 6 stages for new believers", href: "/start-here/" },
+  { kicker: "Every week", title: "Subscribe", text: "The newsletter, in English or Español", href: "#newsletter" },
+]} />
+<Newsletter />
+</Base>

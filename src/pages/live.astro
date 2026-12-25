@@ -1,0 +1,51 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import Video from "../components/Video.astro";
+import NextSteps from "../components/NextSteps.astro";
+import Newsletter from "../components/Newsletter.astro";
+import site from "../data/site.json";
+import { teachings, fmtDate, teachingUrl, teachingTitle } from "../lib/data";
+const past = (await teachings()).slice(0, 8);
+const yt = site.youtube_channel || "#";
+---
+<Base title="Live" current="live" description="Join us every Saturday and Sunday on YouTube.">
+<section class="hero"><div class="wrap" style="padding-top:64px;padding-bottom:64px"><div class="stack g20">
+  <span class="live"><i></i>EN VIVO · LIVE</span>
+  <h1 class="t-xl">Live</h1>
+  <p class="lede">Join us every Saturday and Sunday, wherever you are. Services stream on YouTube in English and Spanish.</p>
+</div></div></section>
+<section class="sec-tight"><div class="wrap stack g32">
+  <Video youtube={site.youtube_live_id} live big label="YouTube live stream" capLeft="YouTube · The Prepared House" capRight="" />
+  <div class="grid2">
+    <div class="card stack g16">
+      <div class="row" style="justify-content:space-between;gap:12px"><p class="kicker">Saturday</p><span class="live"><i></i>EN VIVO · LIVE</span></div>
+      <p class="t-l">{site.saturday_time}</p>
+      <p class="meta" style="font-size:15px">CET · Next: <span data-next={`6|${site.saturday_time}|short`}>Saturday</span></p>
+      <p class="p">{site.saturday_text}</p>
+      <div class="row g20"><a class="btn btn-p btn-sm" href={yt} rel="noopener"><Icon name="play" />Join on YouTube</a><a class="tlink" href="#" data-ics={`6|${site.saturday_time}|${site.saturday_end}|The Prepared House · Saturday`}><Icon name="calendar" />Add to calendar</a></div>
+    </div>
+    <div class="card stack g16">
+      <div class="row" style="justify-content:space-between;gap:12px"><p class="kicker">Sunday</p><span class="live"><i></i>EN VIVO · LIVE</span></div>
+      <p class="t-l">{site.sunday_time}</p>
+      <p class="meta" style="font-size:15px">CET · Next: <span data-next={`0|${site.sunday_time}|short`}>Sunday</span></p>
+      <p class="p">{site.sunday_text}</p>
+      {site.sunday_series && <div class="stack g4"><p class="flabel">Current series</p><p class="t-s">{site.sunday_series}</p>{site.sunday_series_note && <p class="meta">{site.sunday_series_note}</p>}</div>}
+      <div class="row g20"><a class="btn btn-p btn-sm" href={yt} rel="noopener"><Icon name="play" />Join on YouTube</a><a class="tlink" href="#" data-ics={`0|${site.sunday_time}|${site.sunday_end}|The Prepared House · Sunday`}><Icon name="calendar" />Add to calendar</a></div>
+    </div>
+  </div>
+</div></section>
+{past.length > 0 && (
+<section class="sec-tight"><div class="wrap stack g24">
+  <div class="row" style="justify-content:space-between;gap:12px"><h2 class="t-m">Past services</h2>{site.youtube_channel && <a class="tlink" href={site.youtube_channel} rel="noopener">YouTube channel <Icon name="arrow" /></a>}</div>
+  <ul class="list past">{past.map((t) => <li><span class="meta">{fmtDate(t.data.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span><span class="t-s">{teachingTitle(t.data)}</span><span class="ref hide-m">{t.data.scripture}</span><a class="tlink" href={teachingUrl(t.id)}><Icon name="play" />Watch</a></li>)}</ul>
+  {site.youtube_channel && <div><a class="btn btn-s" href={site.youtube_channel} rel="noopener">Older services</a></div>}
+</div></section>
+)}
+<NextSteps items={[
+  { kicker: "After the service", title: "Start Here", text: "New to faith? Begin with lesson 1", href: "/start-here/" },
+  { kicker: "Pray with us", title: "Prayer meeting", text: "Delight Yourself in the Lord, monthly", href: "/prayer/" },
+  { kicker: "Never miss one", title: "Subscribe", text: "Service reminders by email", href: "#newsletter" },
+]} />
+<Newsletter />
+</Base>

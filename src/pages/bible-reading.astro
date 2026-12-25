@@ -1,0 +1,82 @@
+---
+import { render } from "astro:content";
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import NextSteps from "../components/NextSteps.astro";
+import Newsletter from "../components/Newsletter.astro";
+import { readings, teachings, fmtDate, teachingUrl, teachingTitle } from "../lib/data";
+const all = await readings();
+const r = all[0];
+const { Content } = r ? await render(r) : { Content: null };
+const t = (await teachings())[0];
+const end = r ? new Date(+r.data.week_start + 6 * 864e5) : null;
+const bg = (p: string) => `https://www.biblegateway.com/passage/?search=${encodeURIComponent(p)}&version=KJV`;
+const OT = ["Genesis","Exodus","Joshua","Ruth","1 Samuel","Psalms","Proverbs","Isaiah","Jonah"];
+const NT = ["Matthew","Mark","Luke","John","Acts","Romans","Galatians","Ephesians","Philippians","Colossians","1 Thessalonians","2 Timothy","Hebrews","James","1 Peter"];
+const done = new Set(all.map((x) => x.data.book));
+---
+<Base title="Bible Reading" current="bible-reading" description="One plan, read together, a little each day.">
+<section class="hero"><div class="wrap" style="padding-top:72px;padding-bottom:72px"><div class="stack g20">
+  <p class="kicker">Bible reading</p>
+  <h1 class="t-xl">Read the Bible with us</h1>
+  <p class="lede">One plan, read together, a little each day.{r?.data.book && ` This season we are reading the Gospel of ${r.data.book}.`}</p>
+</div></div></section>
+{r && (
+<section class="sec"><div class="wrap grid2" style="align-items:start">
+  <div class="card stack g20">
+    <p class="kicker">This week · {fmtDate(r.data.week_start, { day: "numeric", month: "long" })} – {fmtDate(end!, { day: "numeric", month: "long" })}</p>
+    <p class="t-l">{r.data.passage}</p>
+    <ul class="list days" data-days data-start={r.data.week_start.toISOString().slice(0, 10)}>
+      {r.data.days.map((d, i) => <li data-i={i}><span class="ref" style="color:var(--ink)">{d.day}</span><span>{d.passage}</span><span><a class="tlink" href={bg(d.passage)} rel="noopener" target="_blank">Read</a></span></li>)}
+    </ul>
+    <div class="row g16"><a class="btn btn-p" href={bg(r.data.days[0]?.passage || r.data.passage)} rel="noopener" target="_blank" data-today><Icon name="book" />Read today’s passage</a><a class="tlink" href="#newsletter"><Icon name="calendar" />Weekly reminder</a></div>
+  </div>
+  <div class="stack g20" style="padding-top:12px">
+    <p class="script">Pastor</p>
+    <p class="kicker">A note for this week</p>
+    <div class="note"><Content /></div>
+    <p class="meta">— Pastor Theresa</p>
+    {r.data.book_chapters && <div class="stack g12" style="margin-top:16px">
+      <p class="flabel">The Gospel of {r.data.book} · chapter {r.data.chapters_done} of {r.data.book_chapters}</p>
+      <div class="track" style={`grid-template-columns:repeat(${r.data.book_chapters},minmax(0,1fr));gap:3px`}>
+        {Array.from({ length: r.data.book_chapters }, (_, i) => <span>{i < (r.data.chapters_done ?? 0) && <b style="width:100%"></b>}</span>)}
+      </div>
+    </div>}
+  </div>
+</div></section>
+)}
+<section class="sec-tight"><div class="wrap stack g24">
+  <div class="row" style="justify-content:space-between;gap:12px"><h2 class="t-m">Archive by book</h2>
+    <div class="row g8" data-testament><button class="tag on" type="button" aria-pressed="true" data-t="all">All</button><button class="tag" type="button" aria-pressed="false" data-t="ot">Old Testament</button><button class="tag" type="button" aria-pressed="false" data-t="nt">New Testament</button></div></div>
+  <div class="books">
+    {OT.map((b) => <a href={`/teachings/?book=${encodeURIComponent(b)}#latest`} data-tb="ot">{b}</a>)}
+    {NT.map((b) => <a href={`/teachings/?book=${encodeURIComponent(b)}#latest`} data-tb="nt">{b}</a>)}
+  </div>
+</div></section>
+<NextSteps items={[
+  t ? { kicker: "Go deeper", title: "This week’s teaching", text: `${teachingTitle(t.data)}${t.data.scripture ? " · " + t.data.scripture : ""}`, href: teachingUrl(t.id) } : { kicker: "Go deeper", title: "Teachings", text: "Browse the library", href: "/teachings/" },
+  { kicker: "New to the Bible?", title: "Start Here", text: "Lesson 1 begins in John 3", href: "/start-here/" },
+  { kicker: "Every week", title: "Subscribe", text: "The reading plan in your inbox", href: "#newsletter" },
+]} />
+<Newsletter />
+</Base>
+<style is:global>.note p{font-family:Lora,Georgia,serif;font-size:21px;line-height:1.75;margin:0 0 16px}</style>
+<script>
+  const ul = document.querySelector<HTMLElement>("[data-days]");
+  if (ul) {
+    const start = new Date(ul.dataset.start + "T00:00:00");
+    const i = Math.floor((Date.now() - start.getTime()) / 864e5);
+    const li = ul.querySelector<HTMLElement>(`[data-i="${i}"]`);
+    if (li) {
+      li.classList.add("today");
+      const link = li.querySelector("a")!;
+      document.querySelector<HTMLAnchorElement>("[data-today]")!.href = link.href;
+      const pill = document.createElement("span"); pill.className = "pill"; pill.textContent = "Today";
+      link.replaceWith(pill);
+    }
+  }
+  document.querySelectorAll<HTMLButtonElement>("[data-testament] button").forEach((b, _, all) => b.addEventListener("click", () => {
+    all.forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+    document.querySelectorAll<HTMLElement>("[data-tb]").forEach((a) => a.toggleAttribute("data-hide", b.dataset.t !== "all" && a.dataset.tb !== b.dataset.t));
+  }));
+</script>

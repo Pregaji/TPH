@@ -1,0 +1,107 @@
+---
+import "@fontsource-variable/montserrat";
+import "@fontsource/lora/400.css";
+import "@fontsource/lora/500.css";
+import "@fontsource/lora/600.css";
+import "@fontsource/lora/400-italic.css";
+import "@fontsource/pinyon-script";
+import "../styles/design.css";
+import "../styles/site.css";
+import Icon from "../components/Icon.astro";
+import site from "../data/site.json";
+
+interface Props { title?: string; description?: string; current?: string; lang?: "en" | "es" }
+const { title, description = "The Prepared House is a church in Terrassa, Barcelona, and a free library of Bible teaching in English and Spanish, for anyone getting ready to meet God.", current = "", lang = "en" } = Astro.props;
+const fullTitle = title ? `${title} · The Prepared House` : "The Prepared House · Prepared for God";
+const nav = [
+  ["start-here", "/start-here/", "Start Here"],
+  ["teachings", "/teachings/", "Teachings"],
+  ["bible-reading", "/bible-reading/", "Bible Reading"],
+  ["live", "/live/", "Live"],
+  ["prayer", "/prayer/", "Prayer"],
+  ["ask", "/ask/", "Ask"],
+  ["about", "/about/", "About"],
+];
+const topics = ["Salvation", "Repentance", "Prayer", "The Holy Spirit", "The church", "Family and home", "Work and calling"];
+const canonical = new URL(Astro.url.pathname, site.site_url).href;
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{fullTitle}</title>
+<meta name="description" content={description}>
+<link rel="canonical" href={canonical}>
+<meta property="og:title" content={fullTitle}>
+<meta property="og:description" content={description}>
+<meta property="og:type" content="website">
+<meta property="og:url" content={canonical}>
+<meta name="theme-color" content="#FFF6E8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="tph" id="tph">
+<script is:inline>
+(function(){var d=null;try{d=localStorage.getItem('tph-theme')}catch(e){}
+var dark=d?d==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;
+if(dark){document.getElementById('tph').classList.add('dark');document.body.classList.add('is-dark')}})();
+</script>
+<header class="head"><div class="wrap">
+  <a class="brand" href="/"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 14.5L16 4.5l12 10V28H4z"></path><path class="door" d="M12.8 28v-8.6h6.4V28"></path></svg><span>The Prepared House</span></a>
+  <nav class="nav" aria-label="Main">
+    {nav.map(([k, href, label]) => <a href={href} class:list={[current === k && "on"]} aria-current={current === k ? "page" : undefined}>{label}</a>)}
+  </nav>
+  <div class="tools">
+    <div class="lang" role="group" aria-label="Language">
+      <a href="/" aria-current={lang === "en" ? "true" : "false"} hreflang="en">EN</a>
+      <a href="/es/" aria-current={lang === "es" ? "true" : "false"} hreflang="es">ES</a>
+    </div>
+    <button class="theme-btn hide-m" type="button" data-theme-toggle aria-label="Switch light or dark"><Icon name="moon" /></button>
+    <a class="btn btn-p btn-sm sub" href="#newsletter">Subscribe</a>
+    <button class="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer" data-menu><Icon name="menu" /></button>
+  </div>
+</div></header>
+<div class="drawer" id="drawer"><div class="wrap">
+  <nav aria-label="Mobile">
+    {nav.map(([k, href, label]) => <a href={href} aria-current={current === k ? "page" : undefined}>{label}</a>)}
+    <a href="#newsletter" class="btn btn-p">Subscribe</a>
+    <button class="btn btn-s" type="button" data-theme-toggle>Light / dark</button>
+  </nav>
+</div></div>
+<main id="main"><slot /></main>
+<footer class="foot"><div class="wrap stack g48">
+  <div class="fgrid">
+    <div class="stack g16">
+      <a class="brand" href="/"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 14.5L16 4.5l12 10V28H4z"></path><path class="door" d="M12.8 28v-8.6h6.4V28"></path></svg><span>The Prepared House</span></a>
+      <p class="p" style="max-width:340px">A free library that prepares people for God. A church in Terrassa; teaching for Spanish and English speakers everywhere.</p>
+      <p class="meta row g8"><Icon name="pin" />Terrassa, Barcelona, Spain</p>
+    </div>
+    <nav aria-label="Topics"><h2 class="fh">Topics</h2><ul class="list">
+      {topics.map((t) => <li><a href={`/teachings/?topic=${encodeURIComponent(t)}`}>{t}</a></li>)}
+    </ul></nav>
+    <div><h2 class="fh">Connect</h2><ul class="list">
+      <li><a href="#newsletter">Newsletter</a></li>
+      {site.whatsapp_link && <li><a href={site.whatsapp_link} rel="noopener">WhatsApp community</a></li>}
+      <li><a href="/ask/">Ask a question</a></li>
+      {site.contact_email && <li><a href={`mailto:${site.contact_email}`}>Contact</a></li>}
+    </ul></div>
+    <div><h2 class="fh">Service times</h2><ul class="list">
+      <li>Saturday · {site.saturday_time} CET</li>
+      <li>Sunday · {site.sunday_time} CET</li>
+      <li><a href="/live/">Watch live on YouTube</a></li>
+    </ul></div>
+  </div>
+  <hr class="rule">
+  <div class="row" style="justify-content:space-between;gap:16px">
+    <p class="meta">© {new Date().getFullYear()} The Prepared House · Terrassa, Barcelona</p>
+    <p class="meta"><a href="/">English</a> · <a href="/es/">Español</a></p>
+  </div>
+</div></footer>
+</div>
+<script>
+  import "../scripts/site.ts";
+</script>
+</body>
+</html>

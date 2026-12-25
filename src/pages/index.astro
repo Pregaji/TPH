@@ -1,0 +1,91 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import Video from "../components/Video.astro";
+import Newsletter from "../components/Newsletter.astro";
+import site from "../data/site.json";
+import { STAGES } from "../data/stages";
+import { teachings, readings, fmtDate, teachingUrl, teachingTitle } from "../lib/data";
+const latest = (await teachings())[0];
+const reading = (await readings())[0];
+---
+<Base current="">
+<section class="hero"><div class="wrap" style="padding-top:96px;padding-bottom:104px"><div class="split">
+  <div class="stack g24">
+    <p class="script">Welcome</p>
+    <h1 class="t-xl">Prepared<br>for God</h1>
+    <p class="lede">The Prepared House is a church in Terrassa, Barcelona, and a free library of Bible teaching in English and Spanish, for anyone getting ready to meet God.</p>
+    <div class="row g12" style="margin-top:8px"><a class="btn btn-p" href="/start-here/"><Icon name="arrow" />Start here</a><a class="btn btn-s" href="/live/"><Icon name="play" />Watch live</a></div>
+  </div>
+  <div class="panel stack g16" aria-label="Next live service">
+    <div class="row" style="justify-content:space-between;gap:12px"><span class="live"><i></i>EN VIVO · LIVE</span><p class="kicker">Next service</p></div>
+    <p class="t-l">Saturday</p>
+    <p class="meta" style="font-size:15px"><span data-next={`6|${site.saturday_time}`}>This Saturday</span> · {site.saturday_time} CET</p>
+    <p class="p">Worship and Bible teaching with Pastor Theresa, streamed on YouTube.</p>
+    <div class="row g20"><a class="btn btn-p btn-sm" href="/live/"><Icon name="play" />Join on YouTube</a><a class="tlink" href="#" data-ics={`6|${site.saturday_time}|${site.saturday_end}|The Prepared House · Saturday`}><Icon name="calendar" />Add to calendar</a></div>
+    <hr class="rule">
+    <p class="meta">Then Sunday, <span data-next={`0|${site.sunday_time}|short`}>this Sunday</span> · {site.sunday_time} CET</p>
+  </div>
+</div></div></section>
+
+<section class="sec"><div class="wrap"><div class="card card-lg"><div class="split" style="align-items:start">
+  <div class="stack g20">
+    <p class="kicker">Start here · For new believers</p>
+    <h2 class="t-l">Commit thou to faithful men</h2>
+    <p class="ref">2 Timothy 2:2 · KJV</p>
+    <p class="verse">“And the things that thou hast heard of me among many witnesses, the same commit thou to faithful men, who shall be able to teach others also.”</p>
+    <p class="p" style="font-weight:600">50 lessons in 6 stages for new believers.</p>
+    <p class="p">Each lesson has a key passage, a short teaching, a verse to memorise and one thing to practise this week.</p>
+    <div class="row g24" style="margin-top:8px"><a class="btn btn-p" href="/lessons/1/"><Icon name="arrow" />Begin lesson 1</a><a class="tlink" href="/start-here/">See all six stages</a></div>
+  </div>
+  <ol class="list minipath" aria-label="The six stages">
+    {STAGES.map((s) => <li><span class="mnum">{s.n}</span><span class="stack g4"><span class="mname">{s.name}</span><span class="mrange">Lessons {s.from}–{s.to}</span></span></li>)}
+  </ol>
+</div></div></div></section>
+
+<section class="sec" style="padding-top:0"><div class="wrap"><div class="grid2">
+  <div class="stack g20">
+    <div class="row" style="justify-content:space-between;gap:12px"><h2 class="kicker">Latest teaching</h2><a class="tlink" href="/teachings/">All teachings <Icon name="arrow" /></a></div>
+    {latest && (
+      <article class="tcard">
+        <Video href={teachingUrl(latest.id)} youtube={latest.data.youtube} label={`Watch ${teachingTitle(latest.data)}`} capLeft={latest.data.series} capRight={latest.data.episode} />
+        <p class="meta">{latest.data.series}{latest.data.series_es && ` · ${latest.data.series_es}`}</p>
+        <h3 class="t-m"><a href={teachingUrl(latest.id)} style="color:inherit;text-decoration:none">{teachingTitle(latest.data)}</a></h3>
+        {latest.data.scripture && <p class="ref">{latest.data.scripture}</p>}
+        <p class="p">{latest.data.summary}</p>
+        <div class="row g24"><p class="meta">{fmtDate(latest.data.date)}</p><a class="tlink" href={teachingUrl(latest.id)}><Icon name="book" />Read</a><a class="tlink" href={teachingUrl(latest.id)}><Icon name="play" />Watch</a></div>
+      </article>
+    )}
+  </div>
+  <div class="stack g20">
+    <div class="row" style="justify-content:space-between;gap:12px"><h2 class="kicker">This week’s Bible reading</h2><a class="tlink" href="/bible-reading/">Reading plan <Icon name="arrow" /></a></div>
+    {reading && (
+      <div class="card stack g20" style="flex:1">
+        <p class="meta">Week of {fmtDate(reading.data.week_start, { day: "numeric", month: "long" })}{reading.data.book && ` · The Gospel of ${reading.data.book}`}</p>
+        <p class="t-l">{reading.data.passage}</p>
+        {reading.data.short_note && <p class="lora" style="font-size:20px;line-height:1.65;font-style:italic;margin:0">{reading.data.short_note}</p>}
+        <p class="meta">— Pastor Theresa</p>
+        <div style="margin-top:auto"><a class="btn btn-p" href="/bible-reading/"><Icon name="book" />Open this week’s reading</a></div>
+      </div>
+    )}
+  </div>
+</div></div></section>
+
+<section class="band"><div class="sec"><div class="wrap"><div class="split">
+  <div class="stack g20">
+    <p class="script" style="color:#9CCBEA">Delight</p>
+    <p class="kicker">Monthly prayer meeting</p>
+    <h2 class="t-l">Delight yourself in the Lord</h2>
+    <p class="ref">Psalm 37:4 · KJV</p>
+    <p class="verse">“Delight thyself also in the LORD: and he shall give thee the desires of thine heart.”</p>
+  </div>
+  <div class="stack g20">
+    <p class="kicker">Next meeting</p>
+    <p class="t-m">{site.prayer_next_date || "Date to be announced"}</p>
+    {site.prayer_time && <p class="meta" style="font-size:15px">{site.prayer_time} CET · Online</p>}
+    <p class="p">One evening a month we stop and pray together: for the church, for Spain, and for each other. Bring your requests.</p>
+    <div class="row g24"><a class="btn btn-p" href="/prayer/"><Icon name="arrow" />Join the prayer meeting</a><a class="tlink" href="/prayer/#request">Send a prayer request</a></div>
+  </div>
+</div></div></div></section>
+<Newsletter />
+</Base>

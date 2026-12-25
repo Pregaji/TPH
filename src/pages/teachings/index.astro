@@ -1,0 +1,104 @@
+---
+import Base from "../../layouts/Base.astro";
+import Icon from "../../components/Icon.astro";
+import TeachingCard from "../../components/TeachingCard.astro";
+import NextSteps from "../../components/NextSteps.astro";
+import Newsletter from "../../components/Newsletter.astro";
+import { SERIES, stageOf } from "../../data/stages";
+import { teachings, lessons, readings, fmtDate, teachingUrl, teachingTitle, lessonUrl } from "../../lib/data";
+const ts = await teachings();
+const ls = (await lessons()).filter((l) => l.data.published);
+const reading = (await readings())[0];
+const items = [
+  ...ts.map((t) => ({ sort: +t.data.date, href: teachingUrl(t.id), title: teachingTitle(t.data), series: t.data.series, cap: t.data.episode ? `Ep. ${t.data.episode.replace(/\D+/g, "")}` : "", scripture: t.data.scripture, meta: fmtDate(t.data.date, { day: "numeric", month: "short", year: "numeric" }), youtube: t.data.youtube, topics: t.data.topics, book: t.data.book, video: !!t.data.youtube })),
+  ...ls.map((l) => ({ sort: 0 - l.data.number, href: lessonUrl(l.data.number), title: `Lesson ${l.data.number} · ${l.data.title}`, series: SERIES, cap: `Lesson ${l.data.number}`, scripture: l.data.passage, meta: `Stage ${stageOf(l.data.number).n}`, youtube: l.data.youtube, topics: [] as string[], book: (l.data.passage.match(/^((?:\d\s)?[A-Za-z]+)/) || [])[1] || "", video: !!l.data.youtube })),
+];
+const topics = ["Salvation", "Faith", "Repentance", "Assurance", "Prayer", "The Holy Spirit", "Baptism", "The church", "Family and home", "Work and calling", "Suffering", "Hope", ...ts.flatMap((t) => t.data.topics)].filter((v, i, a) => a.indexOf(v) === i);
+const books = ["Genesis", "Exodus", "Psalms", "Proverbs", "Isaiah", "Matthew", "Mark", "Luke", "John", "Acts", "Romans", "Ephesians", "Philippians", "2 Timothy", "Hebrews", "1 Peter"];
+---
+<Base title="Teachings" current="teachings" description="Every teaching, filed by series, topic and Bible book. Free to read, watch and share.">
+<section class="hero"><div class="wrap" style="padding-top:72px;padding-bottom:72px"><div class="stack g20">
+  <p class="kicker">Teachings · Enseñanzas</p>
+  <h1 class="t-xl">The library</h1>
+  <p class="lede">Every teaching, filed by series, topic and Bible book. Free to read, watch and share.</p>
+  <form class="row g12" style="margin-top:12px;max-width:680px" role="search" data-search>
+    <label class="vh" for="q">Search teachings</label>
+    <input class="input" id="q" type="search" placeholder="Search by title, passage or topic" style="flex:1;min-width:240px;background:#FFF6E8;color:#0E2A44">
+    <button class="btn btn-p" type="submit"><Icon name="search" />Search</button>
+  </form>
+</div></div></section>
+
+<section class="sec-tight"><div class="wrap stack g24">
+  <div class="row g12"><span class="flabel" style="margin:0 8px 0 0">Series</span></div>
+  <div class="grid3">
+    <a class="card stack g12" href="/start-here/" style="text-decoration:none"><p class="kicker">Series · New believers</p><p class="t-m">Commit Thou to Faithful Men</p><p class="meta">2 Timothy 2:2 · 50 lessons in 6 stages</p></a>
+    <a class="card stack g12" href="/teachings/?series=Concerning%20This%20Salvation" style="text-decoration:none"><p class="kicker">Series · Sunday teaching</p><p class="t-m">Concerning This Salvation</p><p class="meta">En cuanto a esta salvación · Gospel encounters</p></a>
+    <a class="card stack g12" href="/prayer/" style="text-decoration:none"><p class="kicker">Series · Prayer</p><p class="t-m">Delight Yourself in the Lord</p><p class="meta">Psalm 37:4 · Monthly prayer meeting</p></a>
+  </div>
+</div></section>
+
+<section class="sec-tight" style="padding-top:24px" id="latest"><div class="wrap stack g32">
+  <div class="row" style="justify-content:space-between;gap:16px">
+    <div class="stack g8"><h2 class="t-m">Latest</h2><p class="meta" data-filter-label hidden></p></div>
+    <div class="row g12">
+      <button class="tag" type="button" aria-pressed="false" data-video-only>Video only</button>
+      <label class="flabel" for="sort" style="margin:0">Sort</label>
+      <select class="input" id="sort" style="width:auto;min-height:44px"><option value="new">Newest first</option><option value="old">Oldest first</option></select>
+    </div>
+  </div>
+  <div class="grid3" style="row-gap:56px" data-list>
+    {items.sort((a, b) => b.sort - a.sort).map((it) => (
+      <TeachingCard href={it.href} title={it.title} series={it.series} cap={it.cap} scripture={it.scripture} meta={it.meta} youtube={it.youtube}
+        filter={{ sort: String(it.sort), text: `${it.title} ${it.series} ${it.scripture} ${it.topics.join(" ")} ${it.book}`.toLowerCase(), topics: it.topics.join("|").toLowerCase(), book: it.book.toLowerCase(), series: it.series.toLowerCase(), video: it.video ? "1" : "0" }} />
+    ))}
+  </div>
+  <p class="p empty-note" data-empty>Nothing matches yet. <a href="/teachings/">Show all teachings</a></p>
+</div></section>
+
+<section class="sec-tight"><div class="wrap grid2">
+  <div class="stack g20"><h2 class="kicker">By topic</h2><div class="row g8">{topics.map((t) => <a class="tag" href={`/teachings/?topic=${encodeURIComponent(t)}#latest`}>{t}</a>)}</div></div>
+  <div class="stack g20"><h2 class="kicker">By Bible book</h2><div class="books" style="grid-template-columns:repeat(4,minmax(0,1fr))">{books.map((b) => <a href={`/teachings/?book=${encodeURIComponent(b)}#latest`}>{b}</a>)}</div></div>
+</div></section>
+
+<NextSteps items={[
+  { kicker: "New to faith?", title: "Start Here", text: "50 lessons in 6 stages", href: "/start-here/" },
+  { kicker: "This week", title: "Bible reading", text: reading ? `${reading.data.passage} with a note from the pastor` : "Read the Bible with us", href: "/bible-reading/" },
+  { kicker: "Every week", title: "Subscribe", text: "New teachings by email", href: "#newsletter" },
+]} />
+<Newsletter />
+</Base>
+
+<script>
+  const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-list] > article"));
+  const list = document.querySelector<HTMLElement>("[data-list]")!;
+  const q = document.getElementById("q") as HTMLInputElement;
+  const label = document.querySelector<HTMLElement>("[data-filter-label]")!;
+  const vbtn = document.querySelector<HTMLButtonElement>("[data-video-only]")!;
+  const params = new URLSearchParams(location.search);
+  const topic = (params.get("topic") || "").toLowerCase(), book = (params.get("book") || "").toLowerCase(), series = (params.get("series") || "").toLowerCase();
+  q.value = params.get("q") || "";
+  function apply() {
+    const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const vid = vbtn.getAttribute("aria-pressed") === "true";
+    let shown = 0;
+    cards.forEach((c) => {
+      const ok = words.every((w) => c.dataset.text!.includes(w))
+        && (!topic || c.dataset.topics!.split("|").includes(topic))
+        && (!book || c.dataset.book === book)
+        && (!series || c.dataset.series === series)
+        && (!vid || c.dataset.video === "1");
+      if (ok) { c.removeAttribute("data-hide"); shown++; } else c.setAttribute("data-hide", "");
+    });
+    document.querySelector("[data-empty]")!.classList.toggle("show", shown === 0);
+    const f = params.get("topic") || params.get("book") || params.get("series");
+    if (f) { label.hidden = false; label.innerHTML = `Showing: ${f} · <a href="/teachings/">clear</a>`; }
+  }
+  document.querySelector("[data-search]")!.addEventListener("submit", (e) => { e.preventDefault(); apply(); document.getElementById("latest")!.scrollIntoView(); });
+  q.addEventListener("input", apply);
+  vbtn.addEventListener("click", () => { vbtn.setAttribute("aria-pressed", String(vbtn.getAttribute("aria-pressed") !== "true")); vbtn.classList.toggle("on"); apply(); });
+  document.getElementById("sort")!.addEventListener("change", (e) => {
+    const dir = (e.target as HTMLSelectElement).value === "old" ? 1 : -1;
+    cards.sort((a, b) => dir * (Number(a.dataset.sort) - Number(b.dataset.sort))).forEach((c) => list.appendChild(c));
+  });
+  apply();
+</script>

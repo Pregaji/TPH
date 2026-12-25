@@ -1,0 +1,57 @@
+---
+import Base from "../../layouts/Base.astro";
+import Icon from "../../components/Icon.astro";
+import NextSteps from "../../components/NextSteps.astro";
+import Newsletter from "../../components/Newsletter.astro";
+import site from "../../data/site.json";
+import { answers } from "../../lib/data";
+const all = await answers();
+const topics = all.map((a) => a.data.topic).filter((v, i, a) => v && a.indexOf(v) === i);
+---
+<Base title="Ask a question" current="ask" description="Questions about the Bible, faith or the Christian life, answered by the pastor.">
+<section class="hero"><div class="wrap" style="padding-top:72px;padding-bottom:72px"><div class="stack g20">
+  <p class="kicker">Ask · Pregunta</p>
+  <h1 class="t-xl">Ask a question</h1>
+  <p class="lede">Questions about the Bible, faith or the Christian life. Answers are published here so others can learn too, and we never publish your name.</p>
+</div></div></section>
+<section class="sec"><div class="wrap split" style="align-items:start">
+  <form class="card stack g20" aria-label="Ask a question" data-form="ask" data-endpoint={site.form_endpoint} data-ok="Thank you. Your question has been sent to the pastor." method="post">
+    <input type="hidden" name="form" value="Question">
+    <input type="hidden" name="_subject" value="New question · The Prepared House">
+    <h2 class="t-m">Your question</h2>
+    <div class="field"><label class="flabel" for="ask-q">Question</label><textarea class="input" id="ask-q" name="question" required placeholder="What would you like to ask?"></textarea></div>
+    <div class="grid2" style="gap:20px">
+      <div class="field"><label class="flabel" for="ask-n">Name (optional)</label><input class="input" id="ask-n" name="name" type="text" autocomplete="name"></div>
+      <div class="field"><label class="flabel" for="ask-e">Email (for a reply)</label><input class="input" id="ask-e" name="email" type="email" placeholder="you@example.com" autocomplete="email"></div>
+    </div>
+    <fieldset><legend class="flabel">Language</legend><div class="row g12" style="margin-top:8px"><label class="choice"><input type="radio" name="language" value="English" checked>English</label><label class="choice"><input type="radio" name="language" value="Español">Español</label></div></fieldset>
+    <label class="check"><input type="checkbox" name="may_publish" value="yes" checked>You may publish my question and its answer, without my name.</label>
+    <div><button class="btn btn-p full-m" type="submit">Send question</button></div>
+    <p class="fstatus" role="status" aria-live="polite"></p>
+  </form>
+  <div class="stack g20"><p class="kicker">How it works</p>
+    <ol class="list qs"><li><span>1</span>Send your question in English or Spanish.</li><li><span>2</span>The pastor reads it and replies by email if you leave one.</li><li><span>3</span>Questions that help others are answered here, without names.</li></ol>
+  </div>
+</div></section>
+{all.length > 0 && (
+<section class="sec-tight" style="padding-top:0"><div class="wrap stack g32">
+  <div class="row" style="justify-content:space-between;gap:16px"><h2 class="t-m">Answered questions</h2>
+    <div class="row g8" data-topics><button class="tag on" type="button" aria-pressed="true" data-t="">All</button>{topics.map((t) => <button class="tag" type="button" aria-pressed="false" data-t={t}>{t}</button>)}</div></div>
+  <div class="grid3">{all.map((a) => (
+    <article class="card stack g16" data-topic={a.data.topic}><p class="kicker">{a.data.topic}</p><h3 class="t-s">{a.data.question}</h3><p class="p">{a.data.summary}</p><a class="tlink" href={`/ask/${a.id}/`} style="margin-top:auto">Read the answer <Icon name="arrow" /></a></article>
+  ))}</div>
+</div></section>
+)}
+<NextSteps items={[
+  { kicker: "Begin", title: "Start Here", text: "Many answers start with lesson 1", href: "/start-here/" },
+  { kicker: "Search", title: "Teachings", text: "Browse by topic and Bible book", href: "/teachings/" },
+  { kicker: "Pray", title: "Prayer request", text: "Let us pray with you", href: "/prayer/#request" },
+]} />
+<Newsletter />
+</Base>
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-topics] button").forEach((b, _, all) => b.addEventListener("click", () => {
+    all.forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+    document.querySelectorAll<HTMLElement>("[data-topic]").forEach((c) => c.toggleAttribute("data-hide", !!b.dataset.t && c.dataset.topic !== b.dataset.t));
+  }));
+</script>

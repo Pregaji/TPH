@@ -1,0 +1,27 @@
+---
+import Icon from "./Icon.astro";
+interface Props { youtube?: string; label: string; capLeft?: string; capRight?: string; small?: boolean; big?: boolean; href?: string; live?: boolean }
+const { youtube = "", label, capLeft = "", capRight = "", small = false, big = false, href, live = false } = Astro.props;
+// accept a full YouTube link or just the id
+const m = youtube.match(/(?:v=|youtu\.be\/|embed\/|live\/|shorts\/)([\w-]{11})/);
+const id = m ? m[1] : youtube.trim();
+const thumb = id && !live ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : "";
+const playStyle = big ? "width:88px;height:88px" : undefined;
+---
+{href ? (
+  <a class:list={["video", small && "sm"]} href={href} aria-label={label} style={thumb ? `background:#0E2A44 url(${thumb}) center/cover` : undefined}>
+    <span class="play" style={playStyle}><Icon name="play" /></span>
+    <span class="vcap"><span>{capLeft}</span>{capRight && <span>{capRight}</span>}</span>
+  </a>
+) : id ? (
+  <button type="button" class:list={["video", small && "sm"]} data-yt={id} data-live={live ? "1" : "0"} aria-label={label} style={thumb ? `background:#0E2A44 url(${thumb}) center/cover` : undefined}>
+    <span class="play" style={playStyle}><Icon name="play" /></span>
+    <span class="vcap"><span>{capLeft}</span>{capRight && <span>{capRight}</span>}</span>
+  </button>
+) : (
+  <div class:list={["video empty", small && "sm"]} aria-label={label}>
+    <span class="soon">Video coming soon</span>
+    <span class="play" style={playStyle} aria-hidden="true"><Icon name="play" /></span>
+    <span class="vcap"><span>{capLeft}</span>{capRight && <span>{capRight}</span>}</span>
+  </div>
+)}

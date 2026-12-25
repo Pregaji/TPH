@@ -1,0 +1,113 @@
+---
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Icon from "../../components/Icon.astro";
+import Video from "../../components/Video.astro";
+import Newsletter from "../../components/Newsletter.astro";
+import { STAGES, stageOf } from "../../data/stages";
+import { lessons, lessonUrl } from "../../lib/data";
+
+export async function getStaticPaths() {
+  const all = (await lessons());
+  return all.map((l, i) => ({ params: { n: String(l.data.number) }, props: { entry: l, next: all[i + 1] ?? null } }));
+}
+const { entry, next } = Astro.props;
+const d = entry.data;
+const st = stageOf(d.number);
+const { Content } = await render(entry);
+const ready = d.published;
+const verses = d.passage_text
+  ? d.passage_text.split(/\s*\[(\d+)\]\s*/).slice(1).reduce((acc: [string, string][], v, i, arr) => (i % 2 === 0 ? [...acc, [v, arr[i + 1]]] : acc), [])
+  : [];
+const parts = ["Key passage", "Teaching", "Memory verse", "Questions", "Practise this week", "Prayer", "Next lesson"];
+const pad = (n: number) => String(n).padStart(2, "0");
+---
+<Base title={`Lesson ${d.number} · ${d.title}`} current="start-here" description={`Commit Thou to Faithful Men · Stage ${st.n}: ${st.name}. Lesson ${d.number} of 50: ${d.title}.`}>
+<section style="border-bottom:1px solid var(--line)"><div class="wrap" style="padding-top:36px;padding-bottom:56px">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="/start-here/">Start Here</a><span aria-hidden="true">/</span><a href="/start-here/">Stage {st.n}: {st.name}</a><span aria-hidden="true">/</span><span>Lesson {d.number}</span></nav>
+  <div class="stack g20" style="margin-top:48px;max-width:860px">
+    <p class="kicker">Stage {st.n} · Lesson {d.number} of 50</p>
+    <div class="track" aria-label={`Lesson ${d.number} of 50`}>
+      {STAGES.map((s) => <span><b style={`width:${d.number > s.to ? 100 : d.number < s.from ? 0 : (100 * (d.number - s.from + 1)) / (s.to - s.from + 1)}%`}></b></span>)}
+    </div>
+    <h1 class="t-xl" style="margin-top:12px">{d.title}</h1>
+    {ready && <div class="row g24">{d.passage && <p class="ref">Key passage · {d.passage}</p>}{d.minutes && <p class="meta row g8"><Icon name="clock" />About {d.minutes} minutes</p>}</div>}
+    {ready && <div class="row g12" style="margin-top:8px">{d.study_guide && <a class="btn btn-s btn-sm" href={d.study_guide}><Icon name="download" />Study guide (PDF)</a>}<button class="btn btn-s btn-sm" type="button" data-share><Icon name="share" />Share</button></div>}
+  </div>
+</div></section>
+
+{ready ? (
+<section class="sec"><div class="wrap"><div class="side">
+  <div class="stack" style="gap:88px;max-width:760px">
+    <div class="part"><div class="partno"><span>01</span><h2 class="kicker" id="p1">Key passage</h2></div>
+      <div class="scrip stack g20">
+        <p class="ref" style="font-family:'Montserrat Variable',Montserrat,sans-serif;font-size:13px;color:var(--ink)">{d.passage}{d.passage_version && ` · ${d.passage_version}`}</p>
+        <p>{verses.length ? verses.map(([n, t]) => <><span class="vn">{n}</span>{t + " "}</>) : d.passage_text}</p>
+        {d.spanish_link && <a class="tlink" href={d.spanish_link}>Read in Spanish · Reina-Valera 1960 <Icon name="arrow" /></a>}
+      </div>
+    </div>
+    <div class="part"><div class="partno"><span>02</span><h2 class="kicker" id="p2">Teaching</h2></div>
+      <Video youtube={d.youtube} label={`Play the lesson ${d.number} teaching video`} capLeft={`Lesson ${d.number} · Teaching`} capRight="Pastor Theresa" />
+      <div class="article"><Content /></div>
+    </div>
+    {d.memory_verse && <div class="part"><div class="partno"><span>03</span><h2 class="kicker" id="p3">Memory verse</h2></div>
+      <div class="card card-lg stack g20" style="text-align:center;align-items:center">
+        <p class="script">Remember</p>
+        <p class="lora" style="font-size:30px;line-height:1.5;margin:0;max-width:600px">“{d.memory_verse}”</p>
+        <p class="ref" style="color:var(--ink)">{d.memory_ref}</p>
+        {d.memory_tip && <p class="meta">{d.memory_tip}</p>}
+      </div></div>}
+    {d.questions.length > 0 && <div class="part"><div class="partno"><span>04</span><h2 class="kicker" id="p4">Questions</h2></div>
+      <ol class="list qs">{d.questions.map((q, i) => <li><span>{i + 1}</span>{q}</li>)}</ol></div>}
+    {d.practice && <div class="part"><div class="partno"><span>05</span><h2 class="kicker" id="p5">Practise this week</h2></div>
+      <div class="card stack g16"><p class="t-s">{d.practice}</p><label class="check"><input type="checkbox" data-practice={d.number}>I did this</label></div></div>}
+    {d.prayer && <div class="part"><div class="partno"><span>06</span><h2 class="kicker" id="p6">Prayer</h2></div>
+      <p class="lora" style="font-size:23px;line-height:1.65;font-style:italic;margin:0">{d.prayer}</p></div>}
+    <div class="part"><div class="partno"><span>07</span><h2 class="kicker" id="p7">Next lesson</h2></div>
+      <div class="card stack g20">
+        {next ? <><p class="meta">Stage {stageOf(next.data.number).n} · Lesson {next.data.number} of 50</p><p class="t-m">{next.data.title}</p></> : <p class="t-m">You have reached the end of the fifty lessons.</p>}
+        <div class="row g16">
+          {next && <a class="btn btn-p full-m" href={lessonUrl(next.data.number)}><Icon name="arrow" />Next lesson</a>}
+          <button class="btn btn-s full-m" type="button" data-mark={d.number}><Icon name="check" /><span>Mark lesson {d.number} done</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="hide-m stack g24">
+    <div class="card stack g16" style="padding:28px"><p class="kicker">In this lesson</p>
+      <nav class="toc" aria-label="Lesson parts">{parts.map((p, i) => <a href={`#p${i + 1}`}><span>{pad(i + 1)}</span>{p}</a>)}</nav></div>
+    <div class="stack g12" style="padding:0 4px">
+      {d.study_guide && <a class="tlink" href={d.study_guide}><Icon name="download" />Download study guide</a>}
+      <button class="tlink" type="button" data-share style="background:none;border:0;padding:0;color:var(--link);cursor:pointer;font-family:inherit"><Icon name="share" />Share this lesson</button>
+      <a class="tlink" href="/start-here/"><Icon name="book" />All 50 lessons</a>
+    </div>
+  </aside>
+</div></div></section>
+) : (
+<section class="sec"><div class="wrap"><div class="read stack g24">
+  <div class="coming stack g16">
+    <p class="kicker">Coming soon</p>
+    <p class="t-m">This lesson is being written</p>
+    <p class="p">New lessons are added regularly. Subscribe below and you’ll hear when it’s ready.</p>
+    <div class="row g16"><a class="btn btn-p" href="/start-here/"><Icon name="book" />All 50 lessons</a>{next && <a class="tlink" href={lessonUrl(next.data.number)}>Lesson {next.data.number} <Icon name="arrow" /></a>}</div>
+  </div>
+</div></div></section>
+)}
+<Newsletter />
+</Base>
+
+<script>
+  import { getDone, setDone } from "../../scripts/progress";
+  const b = document.querySelector<HTMLButtonElement>("[data-mark]");
+  if (b) {
+    const n = Number(b.dataset.mark), label = b.querySelector("span")!;
+    const paint = (on: boolean) => { label.textContent = on ? `Lesson ${n} done` : `Mark lesson ${n} done`; b.setAttribute("aria-pressed", String(on)); };
+    paint(getDone().has(n));
+    b.addEventListener("click", () => paint(setDone(n, !getDone().has(n)).has(n)));
+  }
+  document.querySelectorAll<HTMLInputElement>("[data-practice]").forEach((c) => {
+    const k = "tph-practice-" + c.dataset.practice;
+    try { c.checked = localStorage.getItem(k) === "1"; } catch {}
+    c.addEventListener("change", () => { try { localStorage.setItem(k, c.checked ? "1" : "0"); } catch {} });
+  });
+</script>

@@ -1,0 +1,8 @@
+---
+import Icon from "./Icon.astro";
+interface Props { items: { kicker: string; title: string; text: string; href: string }[] }
+const { items } = Astro.props;
+---
+<section class="sec-tight"><div class="wrap"><div class="card stack g16"><h2 class="t-m">Your next step</h2><div class="nextgrid">
+  {items.map((i) => <a href={i.href}><span class="kicker">{i.kicker}</span><span class="t-s">{i.title} <Icon name="arrow" /></span><span class="p">{i.text}</span></a>)}
+</div></div></div></section>

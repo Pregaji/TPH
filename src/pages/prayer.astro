@@ -1,0 +1,48 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import NextSteps from "../components/NextSteps.astro";
+import Newsletter from "../components/Newsletter.astro";
+import site from "../data/site.json";
+---
+<Base title="Prayer" current="prayer" description="Delight yourself in the Lord: the monthly prayer meeting, and a place to send prayer requests.">
+<section class="hero"><div class="wrap" style="padding-top:72px;padding-bottom:80px"><div class="stack g20">
+  <p class="script">Delight</p>
+  <p class="kicker">Monthly prayer meeting</p>
+  <h1 class="t-xl">Delight yourself in the Lord</h1>
+  <p class="ref">Psalm 37:4 · KJV</p>
+  <p class="verse" style="max-width:640px">“Delight thyself also in the LORD: and he shall give thee the desires of thine heart.”</p>
+</div></div></section>
+<section class="sec"><div class="wrap grid2" style="align-items:start">
+  <div class="stack g24">
+    <h2 class="t-m">The meeting</h2>
+    <p class="p">One evening a month the church stops to pray together: for each other, for Terrassa and Spain, and for the requests sent in through this page. Come as you are; you do not need to pray aloud.</p>
+    <dl class="dl">
+      <dt>When</dt><dd>{site.prayer_when}</dd>
+      <dt>Next</dt><dd>{site.prayer_next_date || "To be announced"}{site.prayer_time && ` · ${site.prayer_time} CET`}</dd>
+      <dt>Where</dt><dd>Online{site.prayer_platform && ` · ${site.prayer_platform}`}</dd>
+      <dt>Language</dt><dd>English and Spanish</dd>
+    </dl>
+    <div class="row g20">{site.prayer_join_link ? <a class="btn btn-p" href={site.prayer_join_link} rel="noopener"><Icon name="arrow" />Join the prayer meeting</a> : <a class="btn btn-p" href="#newsletter"><Icon name="mail" />Get the date by email</a>}</div>
+  </div>
+  <form class="card stack g20" id="request" aria-label="Prayer request" data-form="prayer" data-endpoint={site.form_endpoint} data-ok="Thank you. We will pray for this." method="post">
+    <input type="hidden" name="form" value="Prayer request">
+    <input type="hidden" name="_subject" value="New prayer request · The Prepared House">
+    <h2 class="t-m">Send a prayer request</h2>
+    <div class="field"><label class="flabel" for="pr-name">Name (optional)</label><input class="input" id="pr-name" name="name" type="text" autocomplete="name"></div>
+    <div class="field"><label class="flabel" for="pr-email">Email (optional, if you would like a reply)</label><input class="input" id="pr-email" name="email" type="email" placeholder="you@example.com" autocomplete="email"></div>
+    <div class="field"><label class="flabel" for="pr-req">Your request</label><textarea class="input" id="pr-req" name="request" required placeholder="What would you like us to pray for?"></textarea></div>
+    <fieldset><legend class="flabel">Language</legend><div class="row g12" style="margin-top:8px"><label class="choice"><input type="radio" name="language" value="English" checked>English</label><label class="choice"><input type="radio" name="language" value="Español">Español</label></div></fieldset>
+    <label class="check"><input type="checkbox" name="share_at_meeting" value="yes">You may pray for this at the monthly meeting, without my name.</label>
+    <div><button class="btn btn-p full-m" type="submit">Send prayer request</button></div>
+    <p class="fstatus" role="status" aria-live="polite"></p>
+    <p class="meta">Your request stays private unless you tick the box above.</p>
+  </form>
+</div></section>
+<NextSteps items={[
+  { kicker: "Learn to pray", title: "Teachings on prayer", text: "Browse the library by topic", href: "/teachings/?topic=Prayer#latest" },
+  { kicker: "Join us", title: "Watch live", text: "Saturday and Sunday on YouTube", href: "/live/" },
+  { kicker: "Questions?", title: "Ask", text: "Send a question to the pastor", href: "/ask/" },
+]} />
+<Newsletter />
+</Base>

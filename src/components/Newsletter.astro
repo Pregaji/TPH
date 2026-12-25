@@ -1,0 +1,22 @@
+---
+import site from "../data/site.json";
+interface Props { lang?: "en" | "es" }
+const { lang = "en" } = Astro.props;
+const es = lang === "es";
+---
+<section class="sec" id="newsletter"><div class="wrap"><div class="split" style="align-items:start">
+  <div class="stack g20">
+    <p class="kicker">{es ? "Boletín" : "Newsletter"}</p>
+    <h2 class="t-l">{es ? "Una lección, una lectura, una vez por semana" : "One lesson, one reading, once a week"}</h2>
+    <p class="lede">{es ? "Un correo breve con la lectura bíblica de la semana, la última enseñanza y el próximo servicio en vivo. Gratis y fácil de dejar." : "A short email with the week’s Bible reading, the latest teaching and the next live service. Free, and easy to leave."}</p>
+  </div>
+  <form class="stack g24" aria-label="Newsletter sign-up" data-form="newsletter" data-endpoint={site.newsletter_action} action={site.newsletter_action || "#"} method="post" target="_blank">
+    <div class="field"><label class="flabel" for="nl-email">Email</label><input class="input" id="nl-email" name="email" type="email" required placeholder="you@example.com" autocomplete="email"></div>
+    <fieldset><legend class="flabel">{es ? "Recibirlo en" : "Send it in"}</legend><div class="row g12" style="margin-top:8px">
+      <label class="choice"><input type="radio" name="tag" value="english" checked={!es}>English</label>
+      <label class="choice"><input type="radio" name="tag" value="espanol" checked={es}>Español</label>
+    </div></fieldset>
+    <div class="row g16"><button class="btn btn-p full-m" type="submit">{es ? "Suscribirme" : "Subscribe"}</button><p class="meta">{es ? "Solo usamos tu correo para enviarte esto." : "We only use your email to send this."}</p></div>
+    <p class="fstatus" role="status" aria-live="polite"></p>
+  </form>
+</div></div></section>
