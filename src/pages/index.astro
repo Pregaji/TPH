@@ -14,14 +14,14 @@ const reading = (await readings())[0];
   <div class="stack g24">
     <p class="script">Welcome</p>
     <h1 class="t-xl">Prepared<br>for God</h1>
-    <p class="lede">The Prepared House is a church in Terrassa, Barcelona, and a free library of Bible teaching in English and Spanish, for anyone getting ready to meet God.</p>
+    <p class="lede">The Prepared House is a ministry in Terrassa, Barcelona, and a free library of Bible teaching in English and Spanish, for anyone getting ready to meet God.</p>
     <div class="row g12" style="margin-top:8px"><a class="btn btn-p" href="/start-here/"><Icon name="arrow" />Start here</a><a class="btn btn-s" href="/live/"><Icon name="play" />Watch live</a></div>
   </div>
   <div class="panel stack g16" aria-label="Next live service">
     <div class="row" style="justify-content:space-between;gap:12px"><span class="live"><i></i>EN VIVO · LIVE</span><p class="kicker">Next service</p></div>
     <p class="t-l">Saturday</p>
     <p class="meta" style="font-size:15px"><span data-next={`6|${site.saturday_time}`}>This Saturday</span> · {site.saturday_time} CET</p>
-    <p class="p">Worship and Bible teaching with Pastor Theresa, streamed on YouTube.</p>
+    <p class="p">Worship and Bible teaching with Precious Ajiboye, streamed on YouTube.</p>
     <div class="row g20"><a class="btn btn-p btn-sm" href="/live/"><Icon name="play" />Join on YouTube</a><a class="tlink" href="#" data-ics={`6|${site.saturday_time}|${site.saturday_end}|The Prepared House · Saturday`}><Icon name="calendar" />Add to calendar</a></div>
     <hr class="rule">
     <p class="meta">Then Sunday, <span data-next={`0|${site.sunday_time}|short`}>this Sunday</span> · {site.sunday_time} CET</p>
@@ -64,7 +64,7 @@ const reading = (await readings())[0];
         <p class="meta">Week of {fmtDate(reading.data.week_start, { day: "numeric", month: "long" })}{reading.data.book && ` · The Gospel of ${reading.data.book}`}</p>
         <p class="t-l">{reading.data.passage}</p>
         {reading.data.short_note && <p class="lora" style="font-size:20px;line-height:1.65;font-style:italic;margin:0">{reading.data.short_note}</p>}
-        <p class="meta">— Pastor Theresa</p>
+        <p class="meta">— Precious Ajiboye</p>
         <div style="margin-top:auto"><a class="btn btn-p" href="/bible-reading/"><Icon name="book" />Open this week’s reading</a></div>
       </div>
     )}
@@ -83,7 +83,7 @@ const reading = (await readings())[0];
     <p class="kicker">Next meeting</p>
     <p class="t-m">{site.prayer_next_date || "Date to be announced"}</p>
     {site.prayer_time && <p class="meta" style="font-size:15px">{site.prayer_time} CET · Online</p>}
-    <p class="p">One evening a month we stop and pray together: for the church, for Spain, and for each other. Bring your requests.</p>
+    <p class="p">One evening a month we stop and pray together: for the ministry, for Spain, and for each other. Bring your requests.</p>
     <div class="row g24"><a class="btn btn-p" href="/prayer/"><Icon name="arrow" />Join the prayer meeting</a><a class="tlink" href="/prayer/#request">Send a prayer request</a></div>
   </div>
 </div></div></div></section>

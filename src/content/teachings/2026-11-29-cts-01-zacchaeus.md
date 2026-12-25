@@ -15,7 +15,7 @@ topics:
   - Restitution
   - Grace
 book: "Luke"
-draft: false
+draft: true
 ---
 Jericho was a wealthy city on a busy trade road, and Zacchaeus had done well out of it. Luke tells us “he was the chief among the publicans, and he was rich” (Luke 19:2). A tax collector worked for Rome and took his own cut on top. Everyone in Jericho knew what he was, and nobody wanted him at their table.
 

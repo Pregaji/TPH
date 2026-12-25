@@ -11,7 +11,7 @@ import Icon from "../components/Icon.astro";
 import site from "../data/site.json";
 
 interface Props { title?: string; description?: string; current?: string; lang?: "en" | "es" }
-const { title, description = "The Prepared House is a church in Terrassa, Barcelona, and a free library of Bible teaching in English and Spanish, for anyone getting ready to meet God.", current = "", lang = "en" } = Astro.props;
+const { title, description = "The Prepared House is a ministry in Terrassa, Barcelona, and a free library of Bible teaching in English and Spanish, for anyone getting ready to meet God.", current = "", lang = "en" } = Astro.props;
 const fullTitle = title ? `${title} · The Prepared House` : "The Prepared House · Prepared for God";
 const nav = [
   ["start-here", "/start-here/", "Start Here"],
@@ -75,7 +75,7 @@ if(dark){document.getElementById('tph').classList.add('dark');document.body.clas
   <div class="fgrid">
     <div class="stack g16">
       <a class="brand" href="/"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 14.5L16 4.5l12 10V28H4z"></path><path class="door" d="M12.8 28v-8.6h6.4V28"></path></svg><span>The Prepared House</span></a>
-      <p class="p" style="max-width:340px">A free library that prepares people for God. A church in Terrassa; teaching for Spanish and English speakers everywhere.</p>
+      <p class="p" style="max-width:340px">A free library that prepares people for God. A ministry in Terrassa; teaching for Spanish and English speakers everywhere.</p>
       <p class="meta row g8"><Icon name="pin" />Terrassa, Barcelona, Spain</p>
     </div>
     <nav aria-label="Topics"><h2 class="fh">Topics</h2><ul class="list">

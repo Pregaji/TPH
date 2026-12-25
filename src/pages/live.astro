@@ -17,6 +17,7 @@ const yt = site.youtube_channel || "#";
 </div></div></section>
 <section class="sec-tight"><div class="wrap stack g32">
   <Video youtube={site.youtube_live_id} live big label="YouTube live stream" capLeft="YouTube · The Prepared House" capRight="" />
+  {past[0] && <p class="meta">Not live right now? <a href={teachingUrl(past[0].id)}>Watch the last service: {teachingTitle(past[0].data)}</a></p>}
   <div class="grid2">
     <div class="card stack g16">
       <div class="row" style="justify-content:space-between;gap:12px"><p class="kicker">Saturday</p><span class="live"><i></i>EN VIVO · LIVE</span></div>

@@ -8,20 +8,20 @@ import site from "../data/site.json";
 import { teachings, teachingUrl } from "../lib/data";
 const latest = (await teachings())[0];
 ---
-<Base title="About" current="about" description="About The Prepared House: a church in Terrassa, Barcelona, and what we believe.">
+<Base title="About" current="about" description="About The Prepared House: a ministry in Terrassa, Barcelona, and what we believe.">
 <section class="hero"><div class="wrap" style="padding-top:72px;padding-bottom:72px"><div class="stack g20">
   <p class="kicker">About · What we believe</p>
   <h1 class="t-xl">About The Prepared House</h1>
-  <p class="lede">A church in Terrassa, Barcelona, and a free library of Bible teaching that prepares people for God.</p>
+  <p class="lede">A ministry in Terrassa, Barcelona, and a free library of Bible teaching that prepares people for God.</p>
 </div></div></section>
 <section class="sec"><div class="wrap split">
   {site.pastor_photo
-    ? <div class="ph has-img" style="aspect-ratio:4/5"><img src={site.pastor_photo} alt="Pastor Theresa" loading="lazy"></div>
-    : <div class="ph" style="aspect-ratio:4/5"><Icon name="camera" />Photo · Pastor Theresa</div>}
+    ? <div class="ph has-img" style="aspect-ratio:4/5"><img src={site.pastor_photo} alt="Precious Ajiboye" loading="lazy"></div>
+    : <div class="ph" style="aspect-ratio:4/5"><Icon name="camera" />Photo · Precious Ajiboye</div>}
   <div class="stack g20">
     <p class="script">Pastor</p>
-    <h2 class="t-l">Theresa</h2>
-    <p class="meta" style="font-size:15px">Precious Ajiboye · Pastor of The Prepared House</p>
+    <h2 class="t-l">Precious Ajiboye</h2>
+    <p class="meta" style="font-size:15px">Pastor of The Prepared House</p>
     <p class="p">{site.pastor_bio_1}</p>
     <p class="p">{site.pastor_bio_2}</p>
     <div class="row g20"><a class="btn btn-p" href={latest ? teachingUrl(latest.id) : "/teachings/"}><Icon name="play" />Watch a teaching</a><a class="tlink" href="/ask/">Ask the pastor a question</a></div>
