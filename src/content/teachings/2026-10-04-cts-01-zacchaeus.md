@@ -11,6 +11,6 @@ notes_pdf: ""
 spanish_link: ""
 topics: []
 book: "Luke"
-draft: true
+draft: false
 ---
 <!-- Paste your transcript below this line. Leave an empty line between paragraphs. Set draft: false above when it is ready. -->
