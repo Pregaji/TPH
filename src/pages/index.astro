@@ -49,7 +49,7 @@ const reading = (await readings())[0];
     {latest && (
       <article class="tcard">
         <Video href={teachingUrl(latest.id)} youtube={latest.data.youtube} label={`Watch ${teachingTitle(latest.data)}`} capLeft={latest.data.series} capRight={latest.data.episode} />
-        <p class="meta">{latest.data.series}{latest.data.series_es && ` · ${latest.data.series_es}`}</p>
+        <p class="meta">{latest.data.series}</p>
         <h3 class="t-m"><a href={teachingUrl(latest.id)} style="color:inherit;text-decoration:none">{teachingTitle(latest.data)}</a></h3>
         {latest.data.scripture && <p class="ref">{latest.data.scripture}</p>}
         <p class="p">{latest.data.summary}</p>

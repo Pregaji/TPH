@@ -23,7 +23,7 @@ const nextInSeries = sameSeries.filter((t) => +t.data.date > +d.date).sort((a, b
 <section><div class="wrap" style="padding-top:36px;padding-bottom:48px">
   <nav class="crumb" aria-label="Breadcrumb"><a href="/teachings/">Teachings</a>{d.series && <><span aria-hidden="true">/</span><a href={`/teachings/?series=${encodeURIComponent(d.series)}#latest`}>{d.series}</a></>}<span aria-hidden="true">/</span><span>{d.episode || d.title}</span></nav>
   <div class="stack g20" style="margin-top:48px;max-width:900px">
-    <p class="kicker">{[d.series, d.series_es, d.episode && `Episode ${d.episode.replace(/\D+/g, "")}`].filter(Boolean).join(" · ")}</p>
+    <p class="kicker">{[d.series, d.episode && `Episode ${d.episode.replace(/\D+/g, "")}`].filter(Boolean).join(" · ")}</p>
     <h1 class="t-xl">{d.title}</h1>
     {d.summary && <p class="lede">{d.summary}</p>}
     <div class="row g24">{d.scripture && <p class="ref">{d.scripture}</p>}<p class="meta">Precious Ajiboye · {fmtDate(d.date)}</p></div>
